@@ -1,18 +1,25 @@
 # Starlight Events
 
-> **Quick Download**: [Download Latest starlight-events.zip (v1.3.0)](https://github.com/remarkablepc/Starlight-Events/releases/latest/download/starlight-events.zip)  
-> *Always install using the official `starlight-events.zip` release asset. Do not use GitHub's green "Code → Download ZIP" button for WordPress installation, as GitHub names the inner folder `Starlight-Events-main`, which WordPress handles as an incompatible duplicate plugin.*
+**Starlight Events** (**Star** for 1-click `★` starred events + **Light** for its fast, zero-CPT lightweight footprint) keeps Google Calendar or any `.ics` feed as your single source of truth in WordPress (`starlight-events/`).
 
-**Starlight Events** (**Star** for 1-click `★` starred events + **Light** for its fast, zero-CPT lightweight footprint) keeps Google Calendar (or any `.ics` / Outlook / Apple iCal feed) as your single source of truth while giving WordPress a clean, customizable presentation layer.
+## Build & Quality Gates
 
-## Key Features
+Run a dry-run lint + test check (PHP lint, JS syntax check, PHP unit/template tests, and Node frontend tests):
 
-- **Multi-Feed `.ics` & Google Calendar Sync:** Paste Google `cid=` links, `.ics` URLs, or Calendar IDs with optional source badges.
-- **1-Click `★` Starred Highlights:** Star any synced or local event in the admin table to feature it in `[starlight_events starred="true"]` or `[starlight_starred]`.
-- **1-Click Mute & Wildcard Exclude Rules:** Hide individual events or auto-exclude recurring internal meetings using wildcards.
-- **Next Date / Full Series Calendar Export:** Visitors can add either the next occurrence or the full recurring `RRULE` series to Google Calendar or Apple/Outlook `.ics`.
-- **Smart Recurring-Date Grouping:** Automatically collapses recurring series into compact stacked labels or grouped date ranges.
-- **11 Layouts & Live Shortcode Builder:** Compact List, Chevron Pills, Event Cards Carousel, Wide Media List, Image Card Grid, Horizontal Scroll Strip, Custom Powerfield HTML, Month Grid, Masonry Grid, Vertical Timeline, and Minimal Hairline.
+```powershell
+powershell -NoProfile -File build.ps1 -DryRun
+```
+
+Build a release zip in `dist/starlight-events.zip` with a patch version bump:
+
+```powershell
+powershell -NoProfile -File build.ps1 -BumpPatch -NoCommit
+```
+
+## Tests
+
+- `tests/run-tests.php`: Zero-dependency PHP unit & template tests (wildcard exclude rules, visibility precedence, `RRULE`/`EXDATE`/`RECURRENCE-ID` parsing, `.ics` payload generation, GitHub updater, row meta, and layout templates).
+- `tests/test-frontend.mjs`: Node `node:test` suite covering drawer toggle, `Escape` key handling, and the **Next Date / Full Series** link switcher.
 
 ## Installation
 
