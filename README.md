@@ -1,5 +1,8 @@
 # Starlight Events
 
+> **Download:** [starlight-events.zip](https://github.com/remarkablepc/Starlight-Events/releases/latest/download/starlight-events.zip)  
+> *Install using the `starlight-events.zip` release asset rather than GitHub's "Code -> Download ZIP" button, which extracts into `Starlight-Events-main` instead of `starlight-events`.*
+
 **Starlight Events** (**Star** for 1-click `★` starred events + **Light** for its fast, zero-CPT lightweight footprint) keeps Google Calendar or any `.ics` feed as your single source of truth in WordPress (`starlight-events/`).
 
 ## Build & Quality Gates
