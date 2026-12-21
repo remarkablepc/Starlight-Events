@@ -193,7 +193,7 @@ $titles_ov = array_column( $parsed_ov['occurrences'], 'title' );
 se_assert( in_array( 'Rescheduled Series', $titles_ov, true ), 'RECURRENCE-ID overrides master occurrence' );
 se_assert( 2 === count( $parsed_ov['occurrences'] ), 'EXDATE excludes cancelled occurrence' );
 
-// 7. GitHub updater & plugin row meta (Sponsor, Donate, inline update badge).
+// 7. GitHub updater & standardized plugin row meta (Sponsor, Donate, conditional Check for updates).
 set_site_transient(
 	SE_Updater::TRANSIENT_KEY,
 	array(
@@ -216,7 +216,13 @@ se_assert( is_object( $api ) && 'Starlight Events' === $api->name && '9.9.9' ===
 $row_meta = se_add_plugin_row_meta( array(), plugin_basename( SE_PLUGIN_FILE ) );
 $joined   = implode( ' ', $row_meta );
 se_assert( false !== strpos( $joined, 'Sponsor on GitHub' ) && false !== strpos( $joined, 'utm_source=starlight-events' ), 'Row meta includes Sponsor on GitHub link' );
-se_assert( false !== strpos( $joined, 'Donate via PayPal / Venmo' ) && false !== strpos( $joined, 'v9.9.9 Available' ), 'Row meta includes PayPal/Venmo donate & inline update badge' );
+se_assert( false !== strpos( $joined, 'Donate via PayPal / Venmo' ), 'Row meta includes PayPal/Venmo donate link' );
+se_assert( false === strpos( $joined, 'v9.9.9 Available' ) && false === strpos( $joined, 'View Notes' ), 'Row meta omits redundant inline update pill' );
+se_assert( false === strpos( $joined, 'Check for updates' ), 'Row meta hides Check for updates when an update is available' );
+set_site_transient( SE_Updater::TRANSIENT_KEY, 'no_update' );
+$row_meta_current = se_add_plugin_row_meta( array(), plugin_basename( SE_PLUGIN_FILE ) );
+$joined_current   = implode( ' ', $row_meta_current );
+se_assert( false !== strpos( $joined_current, 'Check for updates' ), 'Row meta shows Check for updates when up to date' );
 delete_site_transient( SE_Updater::TRANSIENT_KEY );
 
 // 8. Dedicated CTA URL/label, direct_link bypass, lightweight formatted description & flyer media.
