@@ -41,7 +41,7 @@ function se_get_default_settings() {
 		'limit'           => 0,
 		'full_limit'      => 25,
 		'pagination'      => 'none',
-		'full_pagination' => 'none',
+		'full_pagination' => 'more',
 		'window'          => 'rolling',
 		'rolling_days'    => 30,
 		'window_extend'   => 'end_of_month',

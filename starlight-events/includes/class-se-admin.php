@@ -141,7 +141,7 @@ class SE_Admin {
 			'limit'                   => max( 0, min( 50, absint( $input['limit'] ?? $prev['limit'] ) ) ),
 			'full_limit'              => max( 0, min( 100, absint( $input['full_limit'] ?? $prev['full_limit'] ) ) ),
 			'pagination'              => in_array( $input['pagination'] ?? '', array( 'none', 'finish_month', 'pages', 'more' ), true ) ? $input['pagination'] : ( $prev['pagination'] ?? 'none' ),
-			'full_pagination'         => in_array( $input['full_pagination'] ?? '', array( 'none', 'finish_month', 'pages', 'more' ), true ) ? $input['full_pagination'] : ( $prev['full_pagination'] ?? 'none' ),
+			'full_pagination'         => in_array( $input['full_pagination'] ?? '', array( 'none', 'finish_month', 'pages', 'more' ), true ) ? $input['full_pagination'] : ( $prev['full_pagination'] ?? 'more' ),
 			'window'                  => in_array( $input['window'] ?? '', $valid_windows, true ) ? $input['window'] : $prev['window'],
 			'rolling_days'            => max( 1, min( 365, absint( $input['rolling_days'] ?? $prev['rolling_days'] ) ) ),
 			'window_extend'           => in_array( $input['window_extend'] ?? '', $valid_extends, true ) ? $input['window_extend'] : $prev['window_extend'],
@@ -1433,7 +1433,7 @@ class SE_Admin {
 						'full'    => array(
 							'layout'               => (string) $s['full_layout'],
 							'limit'                => (string) $s['full_limit'],
-							'pagination'           => (string) ( $s['full_pagination'] ?? 'none' ),
+							'pagination'           => (string) ( $s['full_pagination'] ?? 'more' ),
 							'recurring'            => (string) $s['full_recurring'],
 							'merge_same_title'     => ! empty( $s['full_merge_same_title'] ),
 							'show_date'            => ! empty( $s['full_show_date'] ),

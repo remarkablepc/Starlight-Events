@@ -812,6 +812,13 @@ $san_out = SE_Admin::sanitize_settings(
 );
 se_assert( array( 'Youth', 'Chess' ) === $san_out['saved_categories'] && array( 'free', 'tournament' ) === $san_out['saved_tags'], 'sanitize_settings preserves and sanitizes saved_categories and saved_tags' );
 
+// 27. Default settings prevent silent Full List cutoff while preserving Starred rolling window & min_events.
+$defaults_check = se_get_default_settings();
+se_assert( 'more' === $defaults_check['full_pagination'], 'Default full_pagination is more (Load More)' );
+se_assert( 25 === $defaults_check['full_limit'], 'Default full_limit is 25' );
+se_assert( 'rolling' === $defaults_check['window'], 'Default starred window is rolling' );
+se_assert( 4 === $defaults_check['min_events'], 'Default min_events is 4' );
+
 if ( $failed > 0 ) {
 	fwrite( STDERR, "Tests failed: {$failed} failed, {$passed} passed.\n" );
 	exit( 1 );

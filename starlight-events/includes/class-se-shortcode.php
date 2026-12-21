@@ -184,7 +184,7 @@ class SE_Shortcode {
 				'starred_only'         => 'true',
 				'layout'               => $is_full ? $defaults['full_layout'] : $defaults['layout'],
 				'limit'                => $is_full ? $defaults['full_limit'] : $defaults['limit'],
-				'pagination'           => $is_full ? ( $defaults['full_pagination'] ?? 'none' ) : ( $defaults['pagination'] ?? 'none' ),
+				'pagination'           => $is_full ? ( $defaults['full_pagination'] ?? 'more' ) : ( $defaults['pagination'] ?? 'none' ),
 				'min_events'           => $is_full ? 0 : (int) $defaults['min_events'],
 				'window'               => $is_full ? 'upcoming' : $defaults['window'],
 				'days'                 => $defaults['rolling_days'],

@@ -855,9 +855,9 @@ class SE_Admin_Ajax {
 		$pv           = isset( $_POST['se_pv'] ) && is_array( $_POST['se_pv'] ) ? wp_unslash( $_POST['se_pv'] ) : array();
 		$starred_only = ! empty( $pv['starred_only'] );
 
-		$pg_mode = sanitize_key( $pv['pagination'] ?? 'none' );
+		$pg_mode = sanitize_key( $pv['pagination'] ?? ( $starred_only ? 'none' : 'more' ) );
 		if ( ! in_array( $pg_mode, array( 'none', 'finish_month', 'pages', 'more' ), true ) ) {
-			$pg_mode = 'none';
+			$pg_mode = $starred_only ? 'none' : 'more';
 		}
 		$raw_limit    = absint( $pv['limit'] ?? ( $starred_only ? 0 : 25 ) );
 		$is_client_pg = in_array( $pg_mode, array( 'pages', 'more' ), true ) && $raw_limit > 0;
@@ -869,7 +869,7 @@ class SE_Admin_Ajax {
 			'pagination'           => $pg_mode,
 			'per_page'             => $is_client_pg ? $raw_limit : 0,
 			'min_events'           => absint( $pv['min_events'] ?? 0 ),
-			'window'               => sanitize_key( $pv['window'] ?? 'rolling' ),
+			'window'               => sanitize_key( $pv['window'] ?? ( $starred_only ? 'rolling' : 'upcoming' ) ),
 			'rolling_days'         => max( 1, absint( $pv['rolling_days'] ?? 30 ) ),
 			'window_extend'        => sanitize_key( $pv['window_extend'] ?? ( $s['window_extend'] ?? 'end_of_month' ) ),
 			'recurring'            => sanitize_key( $pv['recurring'] ?? 'smart' ),
