@@ -1076,7 +1076,7 @@ class SE_Admin {
 					<summary><?php esc_html_e( '2. Categories & Tags Manager (Pre-fill, Rename, or Delete)', 'starlight-events' ); ?></summary>
 					<div class="se-rollup-body">
 						<p class="description" style="margin-top:0;"><?php esc_html_e( 'Pre-define Categories and Tags for event autocomplete, or rename/delete existing ones across all events.', 'starlight-events' ); ?></p>
-						<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start;">
+						<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;align-items:start;">
 							<div>
 								<strong style="display:block;margin-bottom:6px;"><?php esc_html_e( 'Categories', 'starlight-events' ); ?></strong>
 								<div style="display:flex;gap:6px;margin-bottom:8px;">
