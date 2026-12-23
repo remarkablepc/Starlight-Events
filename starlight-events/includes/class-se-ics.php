@@ -12,6 +12,59 @@ if ( ! defined( 'ABSPATH' ) ) {
 class SE_ICS {
 
 	/**
+	 * Sanitize multi-line calendar_url setting while preserving percent-encoded octets (e.g. %40, %23) and @.
+	 *
+	 * @param string $raw Raw textarea value.
+	 * @return string
+	 */
+	public static function sanitize_calendar_urls( $raw ) {
+		$lines       = preg_split( "/\r\n|\n|\r/", (string) $raw );
+		$clean_lines = array();
+
+		foreach ( $lines as $line ) {
+			$line = preg_replace( '/[\x00-\x1F\x7F]/', '', (string) $line );
+			$line = trim( wp_strip_all_tags( $line ) );
+			if ( '' === $line ) {
+				continue;
+			}
+
+			if ( false !== strpos( $line, '|' ) ) {
+				list( $left, $right ) = explode( '|', $line, 2 );
+				$badge                = sanitize_text_field( trim( $left ) );
+				$url                  = self::sanitize_single_calendar_entry( trim( $right ) );
+				if ( '' !== $url ) {
+					$clean_lines[] = ( '' !== $badge ? $badge . ' | ' : '' ) . $url;
+				}
+			} else {
+				$url = self::sanitize_single_calendar_entry( $line );
+				if ( '' !== $url ) {
+					$clean_lines[] = $url;
+				}
+			}
+		}
+
+		return implode( "\n", $clean_lines );
+	}
+
+	/**
+	 * Sanitize a single calendar URL or raw Calendar ID without stripping %40 or @.
+	 *
+	 * @param string $entry Raw URL or Calendar ID.
+	 * @return string
+	 */
+	private static function sanitize_single_calendar_entry( $entry ) {
+		$entry = preg_replace( '/[\x00-\x1F\x7F]/', '', (string) $entry );
+		$entry = trim( wp_strip_all_tags( $entry ) );
+		if ( '' === $entry ) {
+			return '';
+		}
+		if ( false !== strpos( $entry, '://' ) ) {
+			return esc_url_raw( $entry );
+		}
+		return preg_replace( '/\s+/', '', $entry );
+	}
+
+	/**
 	 * Convert a Google Calendar share URL (cid=...), Calendar ID, or .ics URL into a fetchable .ics URL.
 	 *
 	 * @param string $input User-provided URL or ID.
@@ -24,6 +77,13 @@ class SE_ICS {
 		}
 
 		if ( false !== stripos( $input, '.ics' ) ) {
+			$input = preg_replace_callback(
+				'#(https?://calendar\.google\.com/calendar/ical/)([^/]+)(/.*)#i',
+				function ( $m ) {
+					return $m[1] . rawurlencode( rawurldecode( $m[2] ) ) . $m[3];
+				},
+				$input
+			);
 			return esc_url_raw( $input );
 		}
 
@@ -43,9 +103,10 @@ class SE_ICS {
 			}
 		}
 
-		// Handle raw calendar ID (e.g. xxx@group.calendar.google.com or user@gmail.com)
-		if ( false === strpos( $input, '://' ) && false !== strpos( $input, '@' ) ) {
-			return 'https://calendar.google.com/calendar/ical/' . rawurlencode( $input ) . '/public/basic.ics';
+		// Handle raw calendar ID (e.g. xxx@group.calendar.google.com, user@gmail.com, or user%40gmail.com)
+		$decoded_id = rawurldecode( $input );
+		if ( false === strpos( $input, '://' ) && false !== strpos( $decoded_id, '@' ) ) {
+			return 'https://calendar.google.com/calendar/ical/' . rawurlencode( $decoded_id ) . '/public/basic.ics';
 		}
 
 		return esc_url_raw( $input );

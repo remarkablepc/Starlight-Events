@@ -260,17 +260,32 @@ if ( ! function_exists( 'home_url' ) ) {
 }
 if ( ! function_exists( 'sanitize_text_field' ) ) {
 	function sanitize_text_field( $str ) {
-		return trim( strip_tags( (string) $str ) );
+		$filtered = strip_tags( (string) $str );
+		while ( preg_match( '/%[a-f0-9]{2}/i', $filtered, $match ) ) {
+			$filtered = str_replace( $match[0], '', $filtered );
+		}
+		return trim( $filtered );
 	}
 }
 if ( ! function_exists( 'sanitize_textarea_field' ) ) {
 	function sanitize_textarea_field( $str ) {
-		return trim( strip_tags( (string) $str ) );
+		$filtered = strip_tags( (string) $str );
+		while ( preg_match( '/%[a-f0-9]{2}/i', $filtered, $match ) ) {
+			$filtered = str_replace( $match[0], '', $filtered );
+		}
+		return trim( $filtered );
 	}
 }
 if ( ! function_exists( 'sanitize_key' ) ) {
 	function sanitize_key( $key ) {
 		return preg_replace( '/[^a-z0-9_\-]/', '', strtolower( (string) $key ) );
+	}
+}
+if ( ! function_exists( 'sanitize_title' ) ) {
+	function sanitize_title( $title ) {
+		$title = strtolower( trim( strip_tags( (string) $title ) ) );
+		$title = preg_replace( '/[^a-z0-9\-]+/', '-', $title );
+		return trim( $title, '-' );
 	}
 }
 if ( ! function_exists( 'sanitize_hex_color' ) ) {

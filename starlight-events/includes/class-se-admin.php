@@ -133,7 +133,7 @@ class SE_Admin {
 		}
 
 		return array(
-			'calendar_url'            => sanitize_textarea_field( trim( (string) ( $input['calendar_url'] ?? $prev['calendar_url'] ) ) ),
+			'calendar_url'            => SE_ICS::sanitize_calendar_urls( (string) ( $input['calendar_url'] ?? $prev['calendar_url'] ) ),
 			'cache_minutes'           => max( 5, min( 1440, absint( $input['cache_minutes'] ?? $prev['cache_minutes'] ) ) ),
 			'display_timezone'        => $raw_tz,
 			'layout'                  => in_array( $input['layout'] ?? '', $valid_layouts, true ) ? $input['layout'] : $prev['layout'],

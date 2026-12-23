@@ -819,6 +819,47 @@ se_assert( 25 === $defaults_check['full_limit'], 'Default full_limit is 25' );
 se_assert( 'rolling' === $defaults_check['window'], 'Default starred window is rolling' );
 se_assert( 4 === $defaults_check['min_events'], 'Default min_events is 4' );
 
+// 28. Calendar URL sanitization and normalization preserve %40 and encode literal @ / #.
+$raw_multi_feeds = implode(
+	"\r\n",
+	array(
+		'https://calendar.google.com/calendar/ical/hiwasseefree%40gmail.com/public/basic.ics',
+		'G | https://calendar.google.com/calendar/ical/hiwasseefree@gmail.com/public/basic.ics',
+		'hiwasseefree%40gmail.com',
+		'Main | hiwasseefree@gmail.com',
+	)
+);
+$san_cal = SE_Admin::sanitize_settings( array( 'calendar_url' => $raw_multi_feeds ) );
+$expected_san_cal = implode(
+	"\n",
+	array(
+		'https://calendar.google.com/calendar/ical/hiwasseefree%40gmail.com/public/basic.ics',
+		'G | https://calendar.google.com/calendar/ical/hiwasseefree@gmail.com/public/basic.ics',
+		'hiwasseefree%40gmail.com',
+		'Main | hiwasseefree@gmail.com',
+	)
+);
+se_assert( $expected_san_cal === $san_cal['calendar_url'], 'sanitize_settings preserves %40 and @ in calendar_url across URLs, badges, and raw IDs' );
+
+$expected_norm_url = 'https://calendar.google.com/calendar/ical/hiwasseefree%40gmail.com/public/basic.ics';
+se_assert( $expected_norm_url === SE_ICS::normalize_calendar_url( 'https://calendar.google.com/calendar/ical/hiwasseefree%40gmail.com/public/basic.ics' ), 'normalize_calendar_url preserves %40 without double-encoding' );
+se_assert( $expected_norm_url === SE_ICS::normalize_calendar_url( 'https://calendar.google.com/calendar/ical/hiwasseefree@gmail.com/public/basic.ics' ), 'normalize_calendar_url encodes literal @ to %40 in Google iCal URL' );
+se_assert( 'https://calendar.google.com/calendar/ical/en.usa%23holiday%40group.v.calendar.google.com/public/basic.ics' === SE_ICS::normalize_calendar_url( 'https://calendar.google.com/calendar/ical/en.usa#holiday@group.v.calendar.google.com/public/basic.ics' ), 'normalize_calendar_url encodes # and @ in Google iCal URL' );
+se_assert( $expected_norm_url === SE_ICS::normalize_calendar_url( 'hiwasseefree@gmail.com' ), 'normalize_calendar_url converts raw email ID with @' );
+se_assert( $expected_norm_url === SE_ICS::normalize_calendar_url( 'hiwasseefree%40gmail.com' ), 'normalize_calendar_url converts raw email ID with %40 without double-encoding' );
+
+$parsed_sources = SE_ICS::parse_feed_sources( $san_cal['calendar_url'] );
+se_assert(
+	4 === count( $parsed_sources )
+	&& $expected_norm_url === $parsed_sources[0]['url']
+	&& $expected_norm_url === $parsed_sources[1]['url']
+	&& $expected_norm_url === $parsed_sources[2]['url']
+	&& $expected_norm_url === $parsed_sources[3]['url']
+	&& 'G' === $parsed_sources[1]['badge']
+	&& 'Main' === $parsed_sources[3]['badge'],
+	'parse_feed_sources produces normalized %40 URLs for all sanitized multi-line entries'
+);
+
 if ( $failed > 0 ) {
 	fwrite( STDERR, "Tests failed: {$failed} failed, {$passed} passed.\n" );
 	exit( 1 );
