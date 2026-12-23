@@ -2,6 +2,7 @@
 /**
  * Plugin Name:       Starlight Events
  * Plugin URI:        https://github.com/remarkablepc/Starlight-Events
+ * Update URI:        https://github.com/remarkablepc/Starlight-Events
  * Description:       Lightweight Google Calendar (.ics) events plugin with 1-click Starred highlights, Media Library image attachments, smart recurring-date grouping, expandable inline details, gradient theming, and Live Preview.
  * Version:           1.9.1
  * Requires at least: 6.0
